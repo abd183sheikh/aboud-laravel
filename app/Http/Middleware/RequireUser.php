@@ -16,7 +16,7 @@ class RequireUser
             Auth::logout();
             return redirect('/login');
         }
-        if ($u->mustChangePassword && ! $request->routeIs('change-password*')) {
+        if ($u->must_change_password && ! $request->is('change-password')) {
             return redirect('/change-password');
         }
         return $next($request);
