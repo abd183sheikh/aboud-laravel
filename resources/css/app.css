@@ -1,0 +1,20 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Dark is the default theme. Light is applied with <html data-theme="light">. Values are R G B channels. */
+:root{--c-bg:11 11 11;--c-side:17 17 17;--c-card:22 22 22;--c-gold:200 164 93;--c-gold2:230 199 121;--c-ink:245 242 234;--c-mute:156 156 156;--c-line:42 42 42;--c-blue:107 138 253;color-scheme:dark}
+[data-theme="light"]{--c-bg:244 240 230;--c-side:250 247 240;--c-card:255 255 255;--c-gold:143 109 34;--c-gold2:122 91 22;--c-ink:26 26 26;--c-mute:107 107 107;--c-line:226 218 200;--c-blue:37 99 235;color-scheme:light}
+[data-theme="light"] .text-emerald-400{color:#047857}
+[data-theme="light"] .text-red-300,[data-theme="light"] .text-red-400{color:#b91c1c}
+[data-theme="light"] .bg-red-950,[data-theme="light"] .bg-red-950\/40{background-color:#fee2e2}
+[data-theme="light"] .border-red-900{border-color:#fca5a5}
+[data-theme="light"] .bg-emerald-950\/40,[data-theme="light"] .bg-emerald-950\/60{background-color:#d1fae5}
+[data-theme="light"] .border-emerald-900{border-color:#6ee7b7}
+body{@apply bg-bg text-ink font-sans antialiased}
+.input{@apply w-full rounded-md border border-line bg-bg px-3 py-2.5 text-sm outline-none transition focus:border-gold}
+.btn{@apply rounded-md bg-gold px-4 py-2.5 text-sm font-semibold text-bg transition hover:bg-gold2 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold2}
+@keyframes sheet-in{from{transform:translateY(100%)}to{transform:none}}
+.sheet-in{animation:sheet-in .22s ease-out}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.sheet-in{animation:none}}
