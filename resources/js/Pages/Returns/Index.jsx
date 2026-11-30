@@ -19,10 +19,10 @@ export default function ReturnsIndex({ range, type, filters, count, refunded, bo
                     <span className="self-center text-mute">Type:</span>
                     {typeLinks.map(([k, l]) => (
                         <Link key={l} href="/returns" data={{ period: range.key, ...(k ? { type: k } : {}), ...(range.key === 'custom' && filters.from ? { from: filters.from, to: filters.to } : {}) }}
-                            className={`rounded-md border px-3 py-1.5 transition ${type === k ? 'border-gold bg-gold/10 text-gold2' : 'border-line text-mute hover:text-gold2'}`}>{l}</Link>
+                            className={`rounded-md border px-3 py-1.5 transition ${(type ?? undefined) === k ? 'border-gold bg-gold/10 text-gold2' : 'border-line text-mute hover:text-gold2'}`}>{l}</Link>
                     ))}
                 </div>
-                <PeriodBar base="/returns" keys={['today', '7d', '1m', '3m', '6m', '12m']} cur={range.key} filters={{ ...filters, type }} />
+                <PeriodBar base="/returns" keys={['today', '7d', '1m', '3m', '6m', '12m']} cur={range.key} filters={{ ...filters, type, page: undefined }} />
                 <p className="text-sm text-mute">{count} return{count === 1 ? '' : 's'} · <span className="text-red-300">{inr(refunded)}</span> refunded · {bottlesBack} bottles back in stock · {range.label.toLowerCase()}</p>
                 {rows.length === 0 ? (
                     <p className="rounded-lg border border-dashed border-line p-8 text-center text-mute">No returns in this period.</p>
@@ -38,7 +38,7 @@ export default function ReturnsIndex({ range, type, filters, count, refunded, bo
                                         <td className="p-3"><Link href={`/receipt/${x.saleId}`} className="hover:text-gold2">#{x.receiptNo}</Link></td>
                                         <td className="p-3">{x.items.map((i) => (
                                             <div key={i.id}>{i.quantity} × {i.productName} <span className="text-mute">{i.size}</span>{' '}
-                                                <span className={`text-xs ${i.restocked ? 'text-emerald-400' : 'text-gold2'}`}>{i.restocked ? 'restocked' : i.condition === 'NO_STOCK' ? 'attar · refund only' : `${i.condition.toLowerCase()}, not restocked`}</span>
+                                                <span className={`text-xs ${i.restocked ? 'text-emerald-400' : 'text-gold2'}`}>{i.restocked ? 'restocked' : i.condition === 'NO_STOCK' ? 'attar · refund only' : `${(i.condition ?? 'unknown').toLowerCase()}, not restocked`}</span>
                                             </div>
                                         ))}</td>
                                         <td className="p-3">{inr2(x.refundTotal)}<div className="text-xs text-mute">{x.refundMethod === 'CASH' ? 'Cash' : 'Online'}</div></td>

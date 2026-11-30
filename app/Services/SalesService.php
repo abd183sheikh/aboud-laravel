@@ -45,7 +45,7 @@ class SalesService
 
             $sale = Sale::create([
                 'channel' => $d['channel'], 'sale_type' => 'PERFUME', 'total' => $total,
-                'note' => $d['note'] ?: null, 'customer_name' => $d['customerName'] ?: null,
+                'note' => ($d['note'] ?? null) ?: null, 'customer_name' => ($d['customerName'] ?? null) ?: null,
                 'external_order_id' => $ext, 'user_id' => $u->id, 'payment_method' => $d['paymentMethod'],
                 'cash_amount' => $cash, 'online_amount' => $online,
             ]);
@@ -82,7 +82,8 @@ class SalesService
         return DB::transaction(function () use ($u, $d, $total, $cash, $online) {
             $sale = Sale::create([
                 'sale_type' => 'ATTAR', 'channel' => $d['channel'], 'total' => $total,
-                'note' => $d['note'] ?: null, 'customer_name' => $d['customerName'] ?: null, 'user_id' => $u->id,
+                'note' => ($d['note'] ?? null) ?: null, 'customer_name' => ($d['customerName'] ?? null) ?: null, 
+                'user_id' => $u->id,
                 'payment_method' => $d['paymentMethod'], 'cash_amount' => $cash, 'online_amount' => $online,
             ]);
             foreach ($d['attarItems'] as $i) {

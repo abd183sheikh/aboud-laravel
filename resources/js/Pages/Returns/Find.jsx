@@ -15,6 +15,7 @@ export default function ReturnFind(props) {
     const Shell = ({ children }) => (isOwner ? <OwnerLayout>{children}</OwnerLayout> : <StaffLayout canAdd={!!usePage().props.canAdd}>{children}</StaffLayout>);
 
     if (mode === 'sale') {
+    const { sale: _sale, ...backQuery } = query;
         return (
             <Shell>
                 <div className="max-w-3xl space-y-6">

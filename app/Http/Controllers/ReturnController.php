@@ -19,7 +19,7 @@ class ReturnController extends Controller
     public function history(Request $request)
     {
         $s = $request->all();
-        $r = Periods::for($s['period'] ?? 'month', $s['from'] ?? null, $s['to'] ?? null);
+        $r = Periods::for($s['period'] ?? '1m', $s['from'] ?? null, $s['to'] ?? null);
         $type = in_array($s['type'] ?? '', ['ATTAR', 'PERFUME'], true) ? $s['type'] : null;
         $q = SaleReturn::query()->where('created_at', '>=', $r->from)->where('created_at', '<', $r->to)
             ->when($type, fn ($x) => $x->whereHas('sale', fn ($y) => $y->where('sale_type', $type)));
@@ -33,9 +33,9 @@ class ReturnController extends Controller
             'page' => $page, 'per' => self::PER,
             'rows' => (clone $q)->with(['items', 'sale', 'user'])->orderByDesc('created_at')
                 ->skip(($page - 1) * self::PER)->take(self::PER)->get()->map(fn ($x) => [
-                    'id' => $x->id, 'returnNo' => $x->id, 'createdAt' => $x->created_at->setTimezone('Asia/Kolkata')->format('j M Y, g:i a'),
-                    'saleId' => $x->sale_id, 'receiptNo' => $x->sale->id, 'refundTotal' => (float) $x->refund_total,
-                    'refundMethod' => $x->refund_method, 'userName' => $x->user->name, 'reason' => $x->reason,
+                    'id' => $x->id, 'returnNo' => $x->id, 'createdAt' => $x->created_at?->setTimezone('Asia/Kolkata')->format('j M Y, g:i a'),
+                    'saleId' => $x->sale_id, 'receiptNo' => $x->sale?->id, 'refundTotal' => (float) $x->refund_total,
+                    'refundMethod' => $x->refund_method, 'userName' => $x->user?->name ?? '-', 'reason' => $x->reason,
                     'items' => $x->items->map(fn ($i) => ['id' => $i->id, 'quantity' => $i->quantity, 'productName' => $i->product_name, 'size' => $i->size, 'restocked' => (bool) $i->restocked, 'condition' => $i->condition])->values(),
                 ])->values(),
         ]);
@@ -58,7 +58,7 @@ class ReturnController extends Controller
             ])->values()->all() : [];
             return Inertia::render('Returns/Find', [
                 'mode' => 'sale', 'base' => $base, 'query' => $s,
-                'sale' => $sale ? ['id' => $sale->id, 'receiptNo' => $sale->id, 'createdAt' => $sale->created_at->setTimezone('Asia/Kolkata')->format('j M Y, g:i a'), 'channel' => $sale->channel, 'customerName' => $sale->customer_name] : null,
+                'sale' => $sale ? ['id' => $sale->id, 'receiptNo' => $sale->id, 'createdAt' => $sale->created_at?->setTimezone('Asia/Kolkata')->format('j M Y, g:i a'), 'channel' => $sale->channel, 'customerName' => $sale->customer_name] : null,
                 'items' => $items,
             ]);
         }
@@ -83,7 +83,8 @@ class ReturnController extends Controller
                     $sold = $x->items->sum('quantity');
                     $back = $x->items->sum(fn ($i) => $i->returnItems->sum('quantity'));
                     return [
-                        'id' => $x->id, 'createdAt' => $x->created_at->setTimezone('Asia/Kolkata')->format('j M Y, g:i a'),
+                        'id' => $x->id,
+                        'receiptNo' => $x->id, 'createdAt' => $x->created_at?->setTimezone('Asia/Kolkata')->format('j M Y, g:i a'),
                         'customerName' => $x->customer_name, 'paymentMethod' => $x->payment_method, 'total' => (float) $x->total,
                         'back' => $back, 'full' => $back >= $sold,
                         'items' => $x->items->map(fn ($i) => ['id' => $i->id, 'quantity' => $i->quantity, 'productName' => $i->product_name, 'size' => $i->size])->values(),
