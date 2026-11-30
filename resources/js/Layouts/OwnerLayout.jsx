@@ -38,7 +38,7 @@ export default function OwnerLayout({ children }) {
 
     return (
         <div className="min-h-screen lg:flex">
-            <aside className="relative border-b border-line bg-side lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 lg:border-b-0 lg:border-r">
+            <aside className="relative z-30 border-b border-line bg-side lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 lg:border-b-0 lg:border-r">
                 <div className="flex items-center justify-between p-4 lg:p-5">
                     <div className="flex items-center gap-1">
                         <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} className="rounded-md p-2 text-mute transition hover:text-gold2 lg:hidden"><Menu size={24} /></button>
@@ -66,3 +66,4 @@ export default function OwnerLayout({ children }) {
         </div>
     );
 }
+

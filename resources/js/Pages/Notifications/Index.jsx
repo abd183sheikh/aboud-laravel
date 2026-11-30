@@ -2,7 +2,7 @@ import { Link } from '@inertiajs/react';
 import OwnerLayout from '../../Layouts/OwnerLayout';
 
 /** Full list of open stock alerts. Port of (owner)/notifications. */
-export default function NotificationsIndex({ alerts }) {
+export default function NotificationsIndex({  stockAlerts: alerts = [] }) {
     return (
         <OwnerLayout>
             <div className="space-y-6">
@@ -33,3 +33,4 @@ export default function NotificationsIndex({ alerts }) {
         </OwnerLayout>
     );
 }
+

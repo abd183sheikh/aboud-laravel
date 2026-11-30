@@ -10,6 +10,20 @@ export function NotificationBell({ initial, owner }) {
     const prev = useRef(initial.count);
     const box = useRef(null);
     const url = usePage().url;
+    const [pos, setPos] = useState({ left: 8, top: 56, width: 320 });
+
+    // Place the dropdown under the bell but always inside the screen (fixed, measured from the bell).
+    const place = useCallback(() => {
+        const el = box.current;
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        const vw = window.innerWidth;
+        const width = Math.min(320, vw - 16);
+        let left = r.right - width;              // try right-aligned with the bell
+        if (left < 8) left = r.left;             // no room on the left: open to the right instead
+        left = Math.max(8, Math.min(left, vw - width - 8));
+        setPos({ left, top: r.bottom + 8, width });
+    }, []);
 
     const load = useCallback(async () => {
         try {
@@ -30,6 +44,13 @@ export function NotificationBell({ initial, owner }) {
         window.addEventListener('focus', f);
         return () => { clearInterval(t); document.removeEventListener('visibilitychange', f); window.removeEventListener('focus', f); };
     }, [load]);
+    useEffect(() => {
+        if (!open) return;
+        place();
+        window.addEventListener('resize', place);
+        window.addEventListener('scroll', place, true);
+        return () => { window.removeEventListener('resize', place); window.removeEventListener('scroll', place, true); };
+    }, [open, place]);
     useEffect(() => {
         if (!open) return;
         const c = (e) => { if (!box.current?.contains(e.target)) setOpen(false); };
@@ -53,7 +74,7 @@ export function NotificationBell({ initial, owner }) {
                 )}
             </button>
             {open && (
-                <div className="absolute right-0 z-50 mt-2 w-80 max-w-[90vw] overflow-hidden rounded-lg border border-line bg-card shadow-2xl">
+                <div style={{ position: 'fixed', left: pos.left, top: pos.top, width: pos.width }} className="z-50 overflow-hidden rounded-lg border border-line bg-card shadow-2xl">
                     <p className="border-b border-line px-4 py-3 font-serif text-lg">Stock alerts</p>
                     {data.items.length === 0 ? (
                         <p className="px-4 py-6 text-center text-sm text-mute">All stocked up. No alerts.</p>
