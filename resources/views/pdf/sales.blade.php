@@ -48,8 +48,8 @@
         <td>#{{ $s['receiptNo'] }}</td>
         <td>{{ $s['createdAt'] }}</td>
         <td>@foreach ($s['items'] as $i){{ $i['quantity'] }} × {{ $i['productName'] }} {{ $i['size'] }} @ {{ \App\Services\SalesPdf::money($i['unitPrice']) }}<br>@endforeach</td>
-        <td class="r b">{{ \App\Services\SalesPdf::money($s['total']) }}@if (!empty($s['returned']))<br>−{{ \App\Services\SalesPdf::money($s['returned']) }} returned@endif</td>
-        <td>@if ($s['paymentMethod'] === 'PARTIAL')Partial<br>Cash {{ \App\Services\SalesPdf::money($s['cashAmount']) }}<br>Online {{ \App\Services\SalesPdf::money($s['onlineAmount']) }}@elseif ($s['paymentMethod'] === 'ONLINE')Online@else Cash @endif</td>
+        <td class="r b">{{ \App\Services\SalesPdf::money($s['total']) }}@if (!empty($s['returned']))<br>−{{ \App\Services\SalesPdf::money($s['returned']) }} returned @endif</td>
+        <td>@if ($s['paymentMethod'] === 'PARTIAL')Partial<br>Cash {{ \App\Services\SalesPdf::money($s['cashAmount']) }}<br>Online {{ \App\Services\SalesPdf::money($s['onlineAmount']) }} @elseif ($s['paymentMethod'] === 'ONLINE')Online @else Cash @endif</td>
         <td>{{ $s['channel'] === 'STORE' ? 'Store' : 'Website' }}</td>
         <td>{{ $s['userName'] }}</td>
         <td>{{ $s['customerName'] ?? '' }}</td>
