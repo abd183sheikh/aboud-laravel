@@ -30,6 +30,9 @@ Route::post('/change-password', [AuthController::class, 'changePassword'])->midd
 // ----- Signed in, password settled -----
 Route::middleware(['auth', 'app.user'])->group(function () {
     Route::get('/api/notifications', NotificationsApiController::class);
+    // Owner, or salesperson while the owner's "add inventory" switch is on. CatalogController::creatorOnly() checks that on every request.
+    Route::post('/brands', [CatalogController::class, 'createBrand']);
+    Route::post('/products', [CatalogController::class, 'createProduct']);
     Route::get('/receipt/{sale}', [ReceiptController::class, 'show']);
     Route::get('/return-slip/{saleReturn}', [ReturnSlipController::class, 'show']);
 
@@ -50,13 +53,11 @@ Route::middleware(['auth', 'app.user'])->group(function () {
         Route::post('/inventory/permission', [CatalogController::class, 'setSalesPermission']);
 
         Route::get('/products', [ProductController::class, 'index']);
-        Route::post('/products', [CatalogController::class, 'createProduct']);
         Route::get('/products/{product}', [ProductController::class, 'edit']);
         Route::post('/products/{product}', [CatalogController::class, 'updateProduct']);
         Route::post('/products/{product}/toggle', [CatalogController::class, 'toggleProduct']);
 
         Route::get('/brands', fn () => redirect('/products?view=brands'));
-        Route::post('/brands', [CatalogController::class, 'createBrand']);
         Route::post('/brands/{brand}', [CatalogController::class, 'updateBrand']);
         Route::post('/brands/{brand}/toggle', [CatalogController::class, 'toggleBrand']);
 
