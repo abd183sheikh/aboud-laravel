@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\Audit;
 use App\Services\SalesPdf;
 use App\Support\Periods;
+use App\Support\SalesQuery;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -32,7 +33,9 @@ class SalesPdfController extends Controller
         if ($count > self::MAX) {
             return response()->json(['error' => "Too many sales ({$count}). Narrow the date range to ".self::MAX.' or fewer.'], 422);
         }
-        $sales = $query->with(['items', 'user', 'saleReturns'])->get();
+        $sort = $sp['sort'] ?? ''; // same ordering as the Sales page
+        $sales = $query->orderBy($sort === 'high' || $sort === 'low' ? 'total' : 'created_at', $sort === 'old' || $sort === 'low' ? 'asc' : 'desc')
+            ->with(['items', 'user', 'saleReturns'])->get();
         $last = $r->to->subSecond();
         $range = Periods::fmtDate($r->from).' to '.Periods::fmtDate($last);
         $filters = [['Period', "{$r->label} ({$range})"]];
