@@ -20,7 +20,7 @@ export default function ReturnFind(props) {
             <Shell>
                 <div className="max-w-3xl space-y-6">
                     <h1 className="font-serif text-4xl">Return items</h1>
-                    <Link href={base} data={query} className="text-sm text-mute hover:text-gold2">← Back to orders</Link>
+                    <Link href={base} data={backQuery} className="text-sm text-mute hover:text-gold2">← Back to orders</Link>
                     {!props.sale ? (
                         <p className="rounded-lg border border-dashed border-line p-6 text-center text-mute">No sale found with receipt #{query.sale}.</p>
                     ) : (

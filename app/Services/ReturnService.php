@@ -31,7 +31,7 @@ class ReturnService
             $r = SaleReturn::create([
                 'token' => $d['token'], 'sale_id' => $sale->id, 'channel' => $sale->channel,
                 'refund_method' => $d['refundMethod'], 'refund_total' => SalesService::cents($sum),
-                'reason' => $d['reason'], 'user_id' => $u->id,
+                'reason' => $d['reason'] ?? '', 'user_id' => $u->id,
             ]);
 
             foreach ($d['items'] as $i) {

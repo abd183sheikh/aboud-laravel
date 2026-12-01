@@ -97,7 +97,7 @@ class ReturnController extends Controller
     {
         $d = $request->validate([
             'saleId' => 'required|integer', 'token' => 'required|string|min:8|max:64', 'refundMethod' => 'required|in:CASH,ONLINE',
-            'reason' => 'required|string|min:3|max:500',
+            'reason' => 'nullable|string|max:500',
             'items' => 'required|array|min:1|max:50',
             'items.*.saleItemId' => 'required|integer', 'items.*.quantity' => 'required|integer|min:1',
             'items.*.refundAmount' => 'required|numeric|gt:0|max:9999999',

@@ -20,7 +20,7 @@ export default function ReturnSlip({ ret, currency, role }) {
                     ))}
                 </ul>
                 <p className="flex justify-between border-t border-line pt-4 text-2xl"><span>Refund ({ret.refundMethod === 'CASH' ? 'cash' : 'online'})</span><span className="text-gold2">{currency} {fmt(ret.refundTotal)}</span></p>
-                <p className="mt-4 text-sm text-mute">Reason: {ret.reason}</p>
+                {ret.reason && <p className="mt-4 text-sm text-mute">Reason: {ret.reason}</p>}
                 <Link href={role === 'OWNER' ? '/returns' : '/new-sale'} className="btn mt-8 block text-center">Done</Link>
             </div>
         </main>

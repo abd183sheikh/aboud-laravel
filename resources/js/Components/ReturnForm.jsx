@@ -16,7 +16,7 @@ export function ReturnForm({ saleId, items, postUrl }) {
     const chosen = items.map((it, k) => ({ it, k, q: Number(rows[k].qty), r: Number(rows[k].refund) })).filter((x) => x.q > 0);
     const bad = chosen.find((x) => !Number.isInteger(x.q) || x.q > x.it.remaining || !(x.r > 0) || x.r > Math.round(x.q * x.it.unitPrice * 100) / 100);
     const total = chosen.reduce((s, x) => s + x.r, 0);
-    const ready = chosen.length > 0 && !bad && reason.trim().length >= 3;
+    const ready = chosen.length > 0 && !bad;
 
     const submit = () => {
         setBusy(true); setError('');
@@ -69,7 +69,7 @@ export function ReturnForm({ saleId, items, postUrl }) {
                     ))}
                 </div>
                 <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={2} maxLength={500}
-                    placeholder="Reason for return (required): e.g. wrong fragrance, changed mind, damaged on delivery" className="input" aria-label="Reason" />
+                    placeholder="Reason for return (optional): e.g. wrong fragrance, changed mind, damaged on delivery" className="input" aria-label="Reason" />
             </div>
             {bad && <p role="alert" className="text-sm text-red-300">Check {bad.it.name}: quantity up to {bad.it.remaining}, and a refund above 0 and no more than the price paid.</p>}
             {error && <p role="alert" className="rounded-md border border-red-900 bg-red-950/40 px-3 py-2 text-sm text-red-300">{error}</p>}
