@@ -27,6 +27,8 @@ class ReportController extends Controller
             'profitPrev' => Profit::profit($r->prevFrom, $r->prevTo, $pay),
             'daily' => Analytics::daily($r->from, $r->to, $pay, $type),
             'dailyProfit' => Profit::daily($r->from, $r->to, $pay),
+            'profitFull' => Profit::profit($r->from, $r->to, $pay, false), 'profitFullPrev' => Profit::profit($r->prevFrom, $r->prevTo, $pay, false),
+            'profitDecant' => Profit::profit($r->from, $r->to, $pay, true), 'profitDecantPrev' => Profit::profit($r->prevFrom, $r->prevTo, $pay, true),
             'top' => Analytics::top($r->from, $r->to, 'revenue', $pay, $type),
         ]);
     }

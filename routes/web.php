@@ -50,6 +50,7 @@ Route::middleware(['auth', 'app.user'])->group(function () {
         Route::get('/inventory/add', [InventoryController::class, 'add']);
         Route::post('/inventory/add', [CatalogController::class, 'addStock']);
         Route::post('/inventory/adjust', [CatalogController::class, 'adjustStock']);
+        Route::post('/inventory/use-bottle', [CatalogController::class, 'useBottle']);
         Route::post('/inventory/permission', [CatalogController::class, 'setSalesPermission']);
 
         Route::get('/products', [ProductController::class, 'index']);

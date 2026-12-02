@@ -28,16 +28,21 @@ class InventoryController extends Controller
         if (($max = $r->query('max')) !== null && $max !== '') { $q->where('selling_price', '<=', (float) $max); }
 
         $total = (clone $q)->count();
-        $filteredCost = (clone $q)->get()->sum(fn ($p) => $p->stock * (float) $p->cost_price);
+        $filteredCost = (clone $q)->get()->reject(fn ($p) => Product::isDecantSize($p->size))->sum(fn ($p) => $p->stock * (float) $p->cost_price);
         $items = (clone $q)->orderBy('stock')->skip(($page - 1) * self::PER)->take(self::PER)->get()->map(fn ($p) => [
             'id' => $p->id, 'name' => $p->name, 'brand' => $p->brand->name, 'size' => $p->size, 'sku' => $p->sku,
-            'cost' => (float) $p->cost_price, 'price' => (float) $p->selling_price, 'stock' => $p->stock, 'low' => $p->low_stock_threshold,
+            'cost' => (float) $p->cost_price, 'decant' => Product::isDecantSize($p->size), 'price' => (float) $p->selling_price, 'stock' => $p->stock, 'low' => $p->low_stock_threshold,
         ])->values();
 
-        $byBrand = Brand::where('status', 'ACTIVE')->with(['products' => fn ($x) => $x->where('status', 'ACTIVE')])->get()->map(fn ($b) => [
-            'id' => $b->id, 'name' => $b->name, 'products' => $b->products->count(),
-            'bottles' => (int) $b->products->sum('stock'), 'cost' => $b->products->sum(fn ($p) => $p->stock * (float) $p->cost_price),
-        ])->sortByDesc('cost')->values();
+        $byBrand = Brand::where('status', 'ACTIVE')->with(['products' => fn ($x) => $x->where('status', 'ACTIVE')])->get()->map(function ($b) {
+            [$decants, $full] = $b->products->partition(fn ($p) => Product::isDecantSize($p->size));
+            return [
+                'id' => $b->id, 'name' => $b->name,
+                'products' => $full->count(), 'bottles' => (int) $full->sum('stock'),               // full bottles only
+                'decantProducts' => $decants->count(), 'decants' => (int) $decants->sum('stock'),    // 10ml decants, kept apart
+                'cost' => $full->sum(fn ($p) => $p->stock * (float) $p->cost_price),                 // inventory cost: full bottles only
+            ];
+        })->sortByDesc('cost')->values();
 
         $settings = Settings::current();
         return Inertia::render('Inventory/Index', [
@@ -47,6 +52,7 @@ class InventoryController extends Controller
             'sizes' => Product::distinct()->orderBy('size')->pluck('size'),
             'byBrand' => $byBrand,
             'totalCost' => $byBrand->sum('cost'), 'totalBottles' => $byBrand->sum('bottles'), 'totalProducts' => $byBrand->sum('products'),
+            'totalDecants' => $byBrand->sum('decants'), 'totalDecantProducts' => $byBrand->sum('decantProducts'),
             'selectedBrand' => $r->query('brand'),
             'moves' => StockMovement::with(['product', 'user'])->latest()->take(20)->get()->map(fn ($m) => [
                 'id' => $m->id, 'when' => $m->created_at->setTimezone('Asia/Kolkata')->format('j M Y, g:i a'),

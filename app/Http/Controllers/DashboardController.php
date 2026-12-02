@@ -25,6 +25,10 @@ class DashboardController extends Controller
         $st = Analytics::stats($today->from, $today->to);
         $pToday = Profit::profit($today->from, $today->to);
         $pMonth = Profit::profit($month->from, $month->to);
+        $pTodayFull = Profit::profit($today->from, $today->to, null, false); // full bottles
+        $pTodayDec = Profit::profit($today->from, $today->to, null, true);   // 10ml decants
+        $pMonthFull = Profit::profit($month->from, $month->to, null, false);
+        $pMonthDec = Profit::profit($month->from, $month->to, null, true);
         $active = Product::where('status', 'ACTIVE');
 
         return Inertia::render('Dashboard', [
@@ -33,10 +37,12 @@ class DashboardController extends Controller
                 'todayRevenue' => $st['revenue'], 'salesToday' => $st['orders'], 'unitsToday' => $st['units'],
                 'refundedToday' => $st['refunds'], 'storeToday' => $st['store'], 'webToday' => $st['web'],
                 'attarToday' => Analytics::stats($today->from, $today->to, null, 'ATTAR')['revenue'],
-                'perfumeProfitToday' => $pToday['total']['profit'], 'storeProfitToday' => $pToday['store']['profit'],
-                'webProfitToday' => $pToday['web']['profit'], 'perfumeProfitMonth' => $pMonth['total']['profit'],
-                'products' => (clone $active)->count(), 'unitsInStock' => (int) (clone $active)->sum('stock'),
-                'inventoryCost' => (clone $active)->get()->sum(fn ($p) => $p->stock * (float) $p->cost_price),
+                'perfumeProfitToday' => $pTodayFull['total']['profit'], 'decantProfitToday' => $pTodayDec['total']['profit'],
+                'storeProfitToday' => $pToday['store']['profit'], 'webProfitToday' => $pToday['web']['profit'],
+                'perfumeProfitMonth' => $pMonthFull['total']['profit'], 'decantProfitMonth' => $pMonthDec['total']['profit'],
+                'products' => (clone $active)->fullBottle()->count(), 'unitsInStock' => (int) (clone $active)->fullBottle()->sum('stock'),
+                'decantProducts' => (clone $active)->decant()->count(), 'decantUnits' => (int) (clone $active)->decant()->sum('stock'),
+                'inventoryCost' => (clone $active)->fullBottle()->get()->sum(fn ($p) => $p->stock * (float) $p->cost_price),
                 'low' => (clone $active)->where('stock', '>', 0)->whereColumn('stock', '<=', 'low_stock_threshold')->count(),
                 'out' => (clone $active)->where('stock', 0)->count(),
             ],

@@ -8,7 +8,7 @@ const num = (n) => new Intl.NumberFormat('en-IN').format(n);
 const pct = (v) => `${Number(v).toFixed(1)}%`;
 
 /** Analytics: sales, perfume profit, store vs website, and best products. Port of (owner)/reports. */
-export default function ReportsIndex({ range, filters, cur, prev, profitCur, profitPrev, daily, dailyProfit, top }) {
+export default function ReportsIndex({ range, filters, cur, prev, profitCur, profitPrev, profitFull, profitFullPrev, profitDecant, profitDecantPrev, daily, dailyProfit, top }) {
     const pay = filters.pay;
     const type = filters.type;
     const link = (over) => ({ ...filters, ...over, period: range.key });
@@ -19,14 +19,29 @@ export default function ReportsIndex({ range, filters, cur, prev, profitCur, pro
         ['Store revenue', cur.store, prev.store, inr], ['Website revenue', cur.web, prev.web, inr],
         ['Cash received', cur.cash, prev.cash, inr], ['Online received', cur.online, prev.online, inr],
     ];
-    const profitCards = [
-        ['Perfume profit', profitCur.total.profit, profitPrev.total.profit, inr, true],
-        ['Store profit', profitCur.store.profit, profitPrev.store.profit, inr],
-        ['Website profit', profitCur.web.profit, profitPrev.web.profit, inr],
-        ['Perfume revenue (after returns)', profitCur.total.revenue, profitPrev.total.revenue, inr],
-        ['Cost of perfumes sold', profitCur.total.cost, profitPrev.total.cost, inr],
-        ['Profit margin', profitCur.margin, profitPrev.margin, pct],
+    const profitRows = (c, p) => [
+        ['Profit', c.total.profit, p.total.profit, inr, true],
+        ['Store profit', c.store.profit, p.store.profit, inr],
+        ['Website profit', c.web.profit, p.web.profit, inr],
+        ['Revenue (after returns)', c.total.revenue, p.total.revenue, inr],
+        ['Cost of goods sold', c.total.cost, p.total.cost, inr],
+        ['Profit margin', c.margin, p.margin, pct],
     ];
+    const profitBlock = (title, note, c, p) => (
+        <div key={title} className="space-y-3">
+            <div><h3 className="font-serif text-xl">{title}</h3><p className="text-xs text-mute">{note}</p></div>
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+                {profitRows(c, p).map(([l, v, pv, f, hero]) => (
+                    <div key={l} className={`rounded-lg border bg-card p-5 ${hero ? 'col-span-2 border-gold/40 lg:col-span-1' : 'border-line'}`}>
+                        <p className="text-sm text-mute">{l}</p>
+                        <p className={`mt-2 font-serif ${hero ? 'text-4xl text-gold2' : 'text-3xl'}`}>{f(v)}</p>
+                        <p className="mt-1"><Delta cur={v} prev={pv} /></p>
+                        <p className="text-xs text-mute">Previous: {f(pv)}</p>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
     const chan = [['Store', cur.store, cur.storeOrders, prev.store], ['Website', cur.web, cur.webOrders, prev.web]];
     return (
         <OwnerLayout>
@@ -61,25 +76,21 @@ export default function ReportsIndex({ range, filters, cur, prev, profitCur, pro
 
                 <section className="space-y-4">
                     <div>
-                        <h2 className="font-serif text-2xl">Perfume profit</h2>
-                        <p className="text-sm text-mute">Selling price minus purchase cost, after returns. Perfumes only: attar has no purchase cost, so it is not in these figures.</p>
+                        <h2 className="font-serif text-2xl">Profit</h2>
+                        <p className="text-sm text-mute">Selling price minus purchase cost, after returns. Perfumes and 10ml decants are shown separately. Attar has no purchase cost, so it is not included.</p>
                     </div>
                     {type === 'ATTAR' ? (
                         <p className="rounded-lg border border-dashed border-line p-6 text-sm text-mute">Profit is shown for perfumes only. Choose “All” or “Perfumes” above.</p>
                     ) : (
                         <>
-                            <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-                                {profitCards.map(([l, v, pv, f, hero]) => (
-                                    <div key={l} className={`rounded-lg border bg-card p-5 ${hero ? 'col-span-2 border-gold/40 lg:col-span-1' : 'border-line'}`}>
-                                        <p className="text-sm text-mute">{l}</p>
-                                        <p className={`mt-2 font-serif ${hero ? 'text-4xl text-gold2' : 'text-3xl'}`}>{f(v)}</p>
-                                        <p className="mt-1"><Delta cur={v} prev={pv} /></p>
-                                        <p className="text-xs text-mute">Previous: {f(pv)}</p>
-                                    </div>
-                                ))}
+                            {profitBlock('Perfume profit', 'Full bottles (50ml, 100ml and so on)', profitFull, profitFullPrev)}
+                            {profitBlock('Decant profit', '10ml decants', profitDecant, profitDecantPrev)}
+                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-card p-5">
+                                <div><p className="text-sm text-mute">Total profit (perfumes + decants)</p><p className="mt-1 font-serif text-3xl text-gold2">{inr(profitCur.total.profit)}</p></div>
+                                <p className="text-sm"><Delta cur={profitCur.total.profit} prev={profitPrev.total.profit} /> <span className="text-mute">· previous {inr(profitPrev.total.profit)}</span></p>
                             </div>
                             <div className="rounded-lg border border-line bg-card p-5">
-                                <h3 className="mb-3 font-serif text-xl">Daily perfume profit</h3>
+                                <h3 className="mb-3 font-serif text-xl">Daily profit (perfumes + decants)</h3>
                                 <Chart kind="bar" stack data={dailyProfit} x="date" series={[{ key: 'Store', color: '#C8A45D' }, { key: 'Website', color: '#6B8AFD' }]} />
                             </div>
                         </>

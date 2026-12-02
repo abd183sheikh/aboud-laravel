@@ -174,6 +174,37 @@ class CatalogController extends Controller
         return back()->with('ok', "Stock set to {$next}.");
     }
 
+    /** One click: a full bottle was opened for 10ml decants, so take one off the stock. Recorded as a stock movement; no sales or profit figure is touched. */
+    public function useBottle(Request $request)
+    {
+        $this->ownerOnly($request);
+        $d = $request->validate(['productId' => 'required|integer', 'token' => 'required|string|min:8|max:64']);
+        $u = $request->user();
+        try {
+            $done = DB::transaction(function () use ($d, $u) {
+                $p = Product::lockForUpdate()->find($d['productId']);
+                if (! $p || $p->status !== 'ACTIVE') {
+                    throw new \RuntimeException('Product not found or archived.');
+                }
+                if (Product::isDecantSize($p->size)) {
+                    throw new \RuntimeException('That is a 10ml decant. Use this button on the full bottle instead.');
+                }
+                if (\App\Models\StockMovement::where('reference', $d['token'])->exists()) {
+                    return null; // the same click arrived twice: already done
+                }
+                $next = Inventory::applyMovement(['productId' => $p->id, 'userId' => $u->id, 'type' => 'ADJUSTMENT', 'delta' => -1, 'note' => 'Bottle used for 10ml decants', 'reference' => $d['token']]);
+                return [$p->name, $next];
+            });
+        } catch (\RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+        if ($done) {
+            Audit::log('BOTTLE_USED_FOR_DECANTS', $u->id, 'Product', (string) $d['productId'], ['to' => $done[1]]);
+            return back()->with('ok', "One bottle of {$done[0]} removed. {$done[1]} left.");
+        }
+        return back();
+    }
+
     public function setSalesPermission(Request $request)
     {
         $this->ownerOnly($request);
