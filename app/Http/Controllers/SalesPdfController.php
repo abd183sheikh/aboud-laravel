@@ -50,6 +50,7 @@ class SalesPdfController extends Controller
         }
         if (! empty($sp['brand'])) { $filters[] = ['Brand', $sp['brand']]; }
         if (! empty($sp['q'])) { $filters[] = ['Product', $sp['q']]; }
+        if (! empty($sp['customer'])) { $filters[] = ['Customer', $sp['customer']]; }
         if (! empty($sp['user']) && ($staff = User::find($sp['user']))) { $filters[] = ['Salesperson', $staff->name]; }
         $filters[] = ['Sort', self::SORT[$sp['sort'] ?? ''] ?? 'Newest first'];
 
