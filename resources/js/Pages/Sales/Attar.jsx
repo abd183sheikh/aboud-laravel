@@ -36,13 +36,13 @@ export default function Attar({ names, sizes, postUrl }) {
     const cashN = cents(Number(cash));
     const onlineN = cents(total - cashN);
     const bad = calc.findIndex((l) => lineErr(l));
-    const err = bad >= 0 ? `Attar ${bad + 1}: ${lineErr(calc[bad])}` : pay === 'PARTIAL' && !(cashN > 0 && cashN < total) ? 'For a partial payment, cash must be more than 0 and less than the total.' : '';
+    const err = !customer.trim() ? 'Enter the customer name.' : bad >= 0 ? `Attar ${bad + 1}: ${lineErr(calc[bad])}` : pay === 'PARTIAL' && !(cashN > 0 && cashN < total) ? 'For a partial payment, cash must be more than 0 and less than the total.' : '';
 
     const submit = () => {
         setBusy(true); setError('');
         router.post(postUrl, {
             items: calc.map((l) => ({ attarName: l.name, size: l.size, unitPrice: l.p, quantity: l.q })),
-            channel, paymentMethod: pay, cashAmount: pay === 'PARTIAL' ? cashN : undefined, customerName: customer || undefined, note: note || undefined,
+            channel, paymentMethod: pay, cashAmount: pay === 'PARTIAL' ? cashN : undefined, customerName: customer.trim(), note: note || undefined,
         }, {
             onError: (errs) => { setError(Object.values(errs)[0] ?? 'Could not save the sale.'); setReview(false); },
             onFinish: () => setBusy(false),
@@ -90,7 +90,7 @@ export default function Attar({ names, sizes, postUrl }) {
             <button type="button" onClick={add} className="w-full rounded-md border border-dashed border-gold/60 py-3 text-sm text-gold2 transition hover:bg-gold/10">+ Add another attar</button>
 
             <section className="space-y-5 rounded-lg border border-line bg-card p-5">
-                <label className="block text-sm text-mute">Customer name (optional)
+                <label className="block text-sm text-mute">Customer name
                     <input value={customer} onChange={(e) => setCustomer(e.target.value)} maxLength={100} className="input mt-1.5 text-ink" />
                 </label>
                 <div className="space-y-2">

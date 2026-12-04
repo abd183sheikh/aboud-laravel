@@ -1,5 +1,6 @@
 import { Link, router, useForm, usePage } from '@inertiajs/react';
 import OwnerLayout from '../../Layouts/OwnerLayout';
+import { BrandSelect } from '../../Components/BrandSelect';
 import { InventoryValue } from '../../Components/InventoryValue';
 
 const inr2 = (n) => '₹' + new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
@@ -41,7 +42,7 @@ export default function InventoryIndex({ items, total, page, per, filteredCost, 
 
                 <form onSubmit={filterSubmit} className="flex flex-wrap gap-3">
                     <input name="q" defaultValue={filters.q} placeholder="Name or SKU" className="input max-w-[12rem]" />
-                    <select name="brand" defaultValue={filters.brand ?? ''} className="input max-w-[10rem]"><option value="">All brands</option>{brands.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select>
+                    <div className="w-48"><BrandSelect name="brand" brands={brands} value={filters.brand ?? ''} /></div>
                     <select name="size" defaultValue={filters.size ?? ''} className="input max-w-[8rem]"><option value="">Any size</option>{sizes.map((z) => <option key={z}>{z}</option>)}</select>
                     <select name="status" defaultValue={filters.status ?? ''} className="input max-w-[9rem]"><option value="">All stock</option><option value="low">Low stock</option><option value="out">Out of stock</option></select>
                     <input name="min" defaultValue={filters.min} type="number" placeholder="Min price" className="input w-28" />

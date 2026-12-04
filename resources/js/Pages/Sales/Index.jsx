@@ -1,6 +1,7 @@
 import { Link, router } from '@inertiajs/react';
 import OwnerLayout from '../../Layouts/OwnerLayout';
 import { PeriodBar } from '../../Components/PeriodBar';
+import { BrandSelect } from '../../Components/BrandSelect';
 
 const inr = (n) => '₹' + new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(n);
 const inr2 = (n) => '₹' + new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
@@ -22,10 +23,11 @@ export default function SalesIndex({ filters, range, rows, count, sum, page, per
                 <form className="flex flex-wrap gap-3" onSubmit={(e) => { e.preventDefault(); go({ ...Object.fromEntries(new FormData(e.target)), page: undefined }); }}>
                     <input type="hidden" name="period" value={range.key} />
                     <input name="q" defaultValue={filters.q} placeholder="Product name" className="input max-w-[12rem]" />
+                    <input name="customer" defaultValue={filters.customer} placeholder="Customer name" className="input max-w-[12rem]" />
                     <select name="channel" defaultValue={filters.channel ?? ''} className="input max-w-[9rem]"><option value="">All channels</option><option value="STORE">Store</option><option value="WEBSITE">Website</option></select>
                     <select name="type" defaultValue={filters.type ?? ''} className="input max-w-[10rem]"><option value="">Perfume + attar</option><option value="PERFUME">Perfumes</option><option value="ATTAR">Attar</option></select>
                     <select name="pay" defaultValue={filters.pay ?? ''} className="input max-w-[10rem]"><option value="">All payments</option><option value="CASH">Cash</option><option value="ONLINE">Online</option><option value="PARTIAL">Partial</option></select>
-                    <select name="brand" defaultValue={filters.brand ?? ''} className="input max-w-[10rem]"><option value="">All brands</option>{brands.map((b) => <option key={b.id}>{b.name}</option>)}</select>
+                    <div className="w-48"><BrandSelect name="brand" brands={brands.map((b) => ({ id: b.name, name: b.name }))} value={filters.brand ?? ''} /></div>
                     <select name="user" defaultValue={filters.user ?? ''} className="input max-w-[10rem]"><option value="">All staff</option>{users.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}</select>
                     <select name="sort" defaultValue={filters.sort ?? ''} className="input max-w-[11rem]"><option value="">Newest first</option><option value="old">Oldest first</option><option value="high">Highest total</option><option value="low">Lowest total</option></select>
                     <button className="btn">Filter</button>

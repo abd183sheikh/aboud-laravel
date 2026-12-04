@@ -3,6 +3,7 @@ import OwnerLayout from '../../Layouts/OwnerLayout';
 import { AddCatalog } from '../../Components/AddCatalog';
 import { BrandRow } from '../../Components/BrandRow';
 import { ProductRow } from '../../Components/ProductRow';
+import { BrandSelect } from '../../Components/BrandSelect';
 
 /** Brands & products. Two views share one page: perfumes (default) and brands (?view=brands). */
 export default function ProductsIndex(props) {
@@ -49,7 +50,7 @@ function PerfumeList({ props }) {
         <div className="space-y-4">
             <form onSubmit={submit} className="flex flex-wrap gap-3">
                 <input name="q" defaultValue={filters.q} placeholder="Search name or SKU" className="input max-w-xs" aria-label="Search" />
-                <select name="brand" defaultValue={filters.brand ?? ''} className="input max-w-[12rem]"><option value="">All brands</option>{brands.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select>
+                <div className="w-52"><BrandSelect name="brand" brands={brands} value={filters.brand ?? ''} /></div>
                 <select name="status" defaultValue={filters.status ?? ''} className="input max-w-[10rem]"><option value="">Active</option><option value="ARCHIVED">Archived</option></select>
                 <button className="btn">Filter</button>
             </form>

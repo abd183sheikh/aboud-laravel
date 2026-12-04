@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { router } from '@inertiajs/react';
 import { Trash2 } from 'lucide-react';
+import { BrandSelect } from './BrandSelect';
 
-const CAP = 60;
+const STEP = 6; // how many perfumes show first, and how many more each press of Show more adds
 const fmt = (n) => n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const cents = (n) => Math.round(n * 100) / 100;
 
@@ -13,7 +14,7 @@ export function Pos({ products, currency, postUrl }) {
     const [brand, setBrand] = useState('');
     const [size, setSize] = useState('');
     const [stockF, setStockF] = useState('');
-    const [all, setAll] = useState(false);
+    const [visible, setVisible] = useState(STEP);
     const [cart, setCart] = useState([]);
     const [channel, setChannel] = useState('STORE');
     const [note, setNote] = useState('');
@@ -37,7 +38,8 @@ export function Pos({ products, currency, postUrl }) {
             && (!brand || String(p.brandId) === brand) && (!size || p.size === size)
             && (!stockF || (stockF === 'in' ? p.stock > 0 : stockF === 'out' ? p.stock === 0 : p.stock > 0 && p.stock <= p.low)));
     }, [q, brand, size, stockF, products]);
-    const shown = all ? list : list.slice(0, CAP);
+    const shown = list.slice(0, visible);
+    useEffect(() => { setVisible(STEP); }, [q, brand, size, stockF]); // a new search or filter starts again from the first 6
 
     const inCart = (id) => cart.find((l) => l.p.id === id);
     const add = (p) => { setReview(false); setCart((c) => c.some((l) => l.p.id === p.id) ? c.map((l) => (l.p.id === p.id && Number(l.qty) < p.stock ? { ...l, qty: String(Number(l.qty) + 1) } : l)) : [...c, { p, qty: '1', price: String(p.price) }]); };
@@ -46,7 +48,7 @@ export function Pos({ products, currency, postUrl }) {
 
     const lines = cart.map((l) => ({ ...l, n: Number(l.qty), pr: Number(l.price) }));
     const problem = (l) => (!Number.isInteger(l.n) || l.n < 1 ? 'Enter a quantity' : l.n > l.p.stock ? `Only ${l.p.stock} in stock` : !(l.pr > 0) ? 'Rate must be above zero' : '');
-    const valid = lines.length > 0 && lines.every((l) => !problem(l));
+    const valid = lines.length > 0 && lines.every((l) => !problem(l)) && customer.trim().length > 0;
     const total = lines.reduce((s, l) => s + (l.n || 0) * (l.pr || 0), 0);
     const totalC = cents(total);
     const cashN = cents(Number(cash));
@@ -59,7 +61,7 @@ export function Pos({ products, currency, postUrl }) {
         setError('');
         router.post(postUrl, {
             channel, paymentMethod: pay, cashAmount: pay === 'PARTIAL' ? cashN : undefined,
-            note: note || undefined, customerName: customer || undefined, externalOrderId: orderId || undefined,
+            note: note || undefined, customerName: customer.trim(), externalOrderId: orderId || undefined,
             items: lines.map((l) => ({ productId: l.p.id, quantity: l.n, unitPrice: l.pr })),
         }, {
             onError: (errs) => { setError(Object.values(errs)[0] ?? 'Could not save the sale.'); setReview(false); },
@@ -88,7 +90,8 @@ export function Pos({ products, currency, postUrl }) {
                         {problem(l) && <p className="text-xs text-red-300">{problem(l)}</p>}
                     </div>
                 ))}
-                <input value={customer} onChange={(e) => { setCustomer(e.target.value); setReview(false); }} placeholder="Customer name (optional)" maxLength={100} className="input" aria-label="Customer name" />
+                <input value={customer} onChange={(e) => { setCustomer(e.target.value); setReview(false); }} placeholder="Customer name (required)" maxLength={100} required className="input" aria-label="Customer name" />
+                {!customer.trim() && <p className="-mt-2 text-xs text-red-300">Enter the customer name to continue.</p>}
                 <div className="flex gap-2">
                     {['STORE', 'WEBSITE'].map((c) => (
                         <button key={c} type="button" onClick={() => setChannel(c)} aria-pressed={channel === c} className={`flex-1 rounded-md border py-2 text-sm transition ${channel === c ? 'border-gold bg-gold/10 text-gold2' : 'border-line text-mute'}`}>{c === 'STORE' ? 'Store' : 'Website'}</button>
@@ -139,7 +142,7 @@ export function Pos({ products, currency, postUrl }) {
             <section className="min-w-0 space-y-4">
                 <div className="flex flex-wrap gap-3">
                     <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search perfume, brand or SKU" className="input min-w-[12rem] flex-1" aria-label="Search" />
-                    <select value={brand} onChange={(e) => setBrand(e.target.value)} className="input w-40" aria-label="Brand"><option value="">All brands</option>{brands.map(([id, n]) => <option key={id} value={id}>{n}</option>)}</select>
+                    <div className="w-44"><BrandSelect brands={brands.map(([id, n]) => ({ id, name: n }))} value={brand} onChange={setBrand} /></div>
                     <select value={size} onChange={(e) => setSize(e.target.value)} className="input w-32" aria-label="Size"><option value="">Any size</option>{sizes.map((z) => <option key={z}>{z}</option>)}</select>
                     <select value={stockF} onChange={(e) => setStockF(e.target.value)} className="input w-36" aria-label="Stock"><option value="">All stock</option><option value="in">In stock</option><option value="low">Low stock</option><option value="out">Out of stock</option></select>
                 </div>
@@ -180,7 +183,16 @@ export function Pos({ products, currency, postUrl }) {
                         })}
                     </div>
                 )}
-                {!all && list.length > CAP && <button className="text-sm text-gold2" onClick={() => setAll(true)}>Show all {list.length}</button>}
+                {list.length > STEP && (
+                    <div className="flex flex-col items-center gap-2 pt-2">
+                        <p className="text-sm text-mute">Showing {Math.min(visible, list.length)} of {list.length}</p>
+                        {visible < list.length && (
+                            <button type="button" onClick={() => setVisible((v) => v + STEP)} className="rounded-md border border-gold px-6 py-2.5 text-sm font-semibold text-gold2 transition hover:bg-gold/10">
+                                Show {Math.min(STEP, list.length - visible)} more
+                            </button>
+                        )}
+                    </div>
+                )}
             </section>
 
             {sheet && <div className="fixed inset-0 z-30 bg-black/60 lg:hidden" onClick={() => setSheet(false)} />}
