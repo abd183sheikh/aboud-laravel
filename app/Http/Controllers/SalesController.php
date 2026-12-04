@@ -86,13 +86,13 @@ class SalesController extends Controller
     public function storePerfume(Request $request)
     {
         $d = $request->validate([
-            'channel' => 'required|in:STORE,WEBSITE', 'note' => 'nullable|string|max:500', 'customerName' => 'nullable|string|max:100',
+            'channel' => 'required|in:STORE,WEBSITE', 'note' => 'nullable|string|max:500', 'customerName' => 'required|string|max:100',
             'paymentMethod' => 'required|in:CASH,ONLINE,PARTIAL', 'cashAmount' => 'nullable|numeric|min:0|max:99999999',
             'externalOrderId' => 'nullable|string|max:80',
             'items' => 'required|array|min:1|max:50',
             'items.*.productId' => 'required|integer', 'items.*.quantity' => 'required|integer|min:1|max:10000',
             'items.*.unitPrice' => 'required|numeric|gt:0|max:9999999',
-        ], ['items.min' => 'Add at least one perfume.']);
+        ], ['items.min' => 'Add at least one perfume.', 'customerName.required' => "Enter the customer's name."]);
         if (count(array_unique(array_column($d['items'], 'productId'))) !== count($d['items'])) {
             return back()->withErrors(['items' => 'Each perfume can appear once. Change its quantity instead.']);
         }
@@ -111,8 +111,8 @@ class SalesController extends Controller
             'items.*.attarName' => 'required|string|max:100', 'items.*.size' => 'required|string|max:20',
             'items.*.unitPrice' => 'required|numeric|gt:0|max:9999999', 'items.*.quantity' => 'required|integer|min:1|max:10000',
             'channel' => 'required|in:STORE,WEBSITE', 'paymentMethod' => 'required|in:CASH,ONLINE,PARTIAL',
-            'cashAmount' => 'nullable|numeric|min:0|max:99999999', 'customerName' => 'nullable|string|max:100', 'note' => 'nullable|string|max:500',
-        ]);
+            'cashAmount' => 'nullable|numeric|min:0|max:99999999', 'customerName' => 'required|string|max:100', 'note' => 'nullable|string|max:500',
+        ], ['customerName.required' => "Enter the customer's name."]);
         $d['attarItems'] = $d['items'];
         try {
             $sale = SalesService::recordAttarSale($request->user(), $d);
