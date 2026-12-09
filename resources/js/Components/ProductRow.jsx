@@ -1,5 +1,6 @@
 import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import { ComboSelect } from './ComboSelect';
 
 /** A table row that turns into inputs in place when you press Edit. Stock is changed from Inventory so history stays accurate. */
 export function ProductRow({ p, brands }) {
@@ -33,9 +34,10 @@ export function ProductRow({ p, brands }) {
         <tr className="border-t border-gold/40 bg-gold/5">
             <td className={c}><input value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} required autoFocus className="input min-w-[8rem]" aria-label="Perfume name" /></td>
             <td className={c}>
-                <select value={form.data.brandId} onChange={(e) => form.setData('brandId', e.target.value)} required className="input min-w-[11rem]" aria-label="Brand">
-                    {list.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-                </select>
+                <div className="min-w-[11rem]">
+                    <ComboSelect ariaLabel="Brand" placeholder="Choose a brand" required options={list.map((b) => ({ id: String(b.id), label: b.name }))}
+                        value={String(form.data.brandId)} onChange={(id) => form.setData('brandId', id)} />
+                </div>
             </td>
             <td className={c}><input value={form.data.size} onChange={(e) => form.setData('size', e.target.value)} required className="input w-24" aria-label="Size" /></td>
             <td className={c}><input value={form.data.sku} onChange={(e) => form.setData('sku', e.target.value)} required className="input min-w-[7rem]" aria-label="SKU" /></td>

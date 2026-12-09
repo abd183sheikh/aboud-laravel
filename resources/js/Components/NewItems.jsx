@@ -1,5 +1,6 @@
 import { useForm } from '@inertiajs/react';
 import { Field } from './Field';
+import { ComboSelect } from './ComboSelect';
 
 const box = 'rounded-lg border border-line bg-card p-5';
 const sum = 'cursor-pointer font-serif text-lg';
@@ -30,10 +31,8 @@ export function NewItems({ brands }) {
                     <p className="mb-4 text-sm text-mute">Add the brand first if it isn’t listed. Enter the bottles you have now as opening stock, or leave it at 0 and add stock above afterwards.</p>
                     <form onSubmit={(e) => { e.preventDefault(); prod.post('/products', { preserveScroll: true, onSuccess: () => prod.reset() }); }} className="grid gap-4 sm:grid-cols-2">
                         <Field label="Brand">
-                            <select value={prod.data.brandId} onChange={(e) => prod.setData('brandId', e.target.value)} required className="input">
-                                <option value="">Choose a brand</option>
-                                {brands.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-                            </select>
+                            <ComboSelect ariaLabel="Brand" placeholder="Choose a brand" required options={brands.map((b) => ({ id: String(b.id), label: b.name }))}
+                                value={String(prod.data.brandId)} onChange={(id) => prod.setData('brandId', id)} />
                         </Field>
                         <Field label="SKU (unique code)"><input required value={prod.data.sku} onChange={(e) => prod.setData('sku', e.target.value)} className="input" /></Field>
                         <Field label="Perfume name"><input required value={prod.data.name} onChange={(e) => prod.setData('name', e.target.value)} className="input" /></Field>

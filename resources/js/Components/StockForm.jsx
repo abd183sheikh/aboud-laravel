@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useForm } from '@inertiajs/react';
 import { Field } from './Field';
+import { ComboSelect } from './ComboSelect';
 
 /** Adds stock to one product. Brand narrows the product list. Port of components/StockForm.tsx. */
 export function StockForm({ brands, products, postUrl }) {
@@ -13,16 +14,12 @@ export function StockForm({ brands, products, postUrl }) {
     return (
         <form onSubmit={(e) => { e.preventDefault(); form.post(postUrl, { preserveScroll: true, onSuccess: () => form.setData({ ...form.data, quantity: '', unitCost: '', note: '' }) }); }} className="grid gap-4 sm:grid-cols-2">
             <Field label="Brand">
-                <select value={brand} onChange={(e) => { setBrand(e.target.value); form.setData('productId', ''); }} className="input">
-                    <option value="">Choose a brand</option>
-                    {brands.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-                </select>
+                <ComboSelect ariaLabel="Brand" placeholder="Choose a brand" options={brands.map((b) => ({ id: String(b.id), label: b.name }))}
+                    value={brand} onChange={(id) => { setBrand(id); form.setData('productId', ''); }} />
             </Field>
             <Field label={`Product${cur ? ` (in stock: ${cur.stock})` : ''}`}>
-                <select value={form.data.productId} onChange={(e) => form.setData('productId', e.target.value)} className="input" disabled={!brand} required>
-                    <option value="">{brand ? 'Choose product' : 'Choose a brand first'}</option>
-                    {list.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
-                </select>
+                <ComboSelect ariaLabel="Product" placeholder={brand ? 'Choose product' : 'Choose a brand first'} disabled={!brand} required
+                    options={list.map((p) => ({ id: String(p.id), label: p.label }))} value={String(form.data.productId)} onChange={(id) => form.setData('productId', id)} />
             </Field>
             <Field label="Quantity to add">
                 <input type="number" min={1} step={1} required value={form.data.quantity} onChange={(e) => form.setData('quantity', e.target.value)} className="input" />
