@@ -3,6 +3,7 @@ import OwnerLayout from '../../Layouts/OwnerLayout';
 import { StockForm } from '../../Components/StockForm';
 import { NewItems } from '../../Components/NewItems';
 import { Field } from '../../Components/Field';
+import { ComboSelect } from '../../Components/ComboSelect';
 
 export default function InventoryAdd({ brands, products }) {
     const adj = useForm({ productId: '', counted: '', type: 'ADJUSTMENT', note: '' });
@@ -21,10 +22,8 @@ export default function InventoryAdd({ brands, products }) {
                     <p className="mb-4 text-sm text-mute">Set the real number on the shelf. The difference is recorded.</p>
                     <form onSubmit={(e) => { e.preventDefault(); adj.post('/inventory/adjust', { preserveScroll: true, onSuccess: () => adj.reset('counted', 'note') }); }} className="grid gap-4 sm:grid-cols-2">
                         <Field label="Product">
-                            <select value={adj.data.productId} onChange={(e) => adj.setData('productId', e.target.value)} required className="input">
-                                <option value="">Choose product</option>
-                                {products.map((p) => <option key={p.id} value={p.id}>{p.label} (now {p.stock})</option>)}
-                            </select>
+                            <ComboSelect ariaLabel="Product" placeholder="Choose product" required options={products.map((p) => ({ id: String(p.id), label: `${p.label} (now ${p.stock})` }))}
+                                value={String(adj.data.productId)} onChange={(id) => adj.setData('productId', id)} />
                         </Field>
                         <Field label="Counted quantity">
                             <input type="number" min={0} required value={adj.data.counted} onChange={(e) => adj.setData('counted', e.target.value)} className="input" />

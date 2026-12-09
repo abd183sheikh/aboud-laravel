@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import OwnerLayout from '../../Layouts/OwnerLayout';
 import { Field } from '../../Components/Field';
+import { ComboSelect } from '../../Components/ComboSelect';
 
 /** Edit one perfume. Stock is shown but not editable here so every change is recorded in Inventory. */
 export default function ProductEdit({ product, brands }) {
@@ -17,9 +18,8 @@ export default function ProductEdit({ product, brands }) {
                 <h1 className="font-serif text-4xl">Edit product</h1>
                 <form onSubmit={(e) => { e.preventDefault(); form.post(`/products/${product.id}`, { preserveScroll: true }); }} className="grid gap-4 sm:grid-cols-2">
                     <Field label="Brand">
-                        <select value={form.data.brandId} onChange={(e) => form.setData('brandId', e.target.value)} required className="input">
-                            {brands.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-                        </select>
+                        <ComboSelect ariaLabel="Brand" placeholder="Choose a brand" required options={brands.map((b) => ({ id: String(b.id), label: b.name }))}
+                            value={String(form.data.brandId)} onChange={(id) => form.setData('brandId', id)} />
                     </Field>
                     <Field label="SKU"><input value={form.data.sku} onChange={(e) => form.setData('sku', e.target.value)} className="input" /></Field>
                     <Field label="Perfume name"><input value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} className="input" /></Field>
