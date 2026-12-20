@@ -100,18 +100,38 @@ class CatalogController extends Controller
     public function updateProduct(Request $request, Product $product)
     {
         $this->ownerOnly($request);
-        $d = $request->validate($this->productRules());
+        // `stock` / `stockWas` are sent only by the products-list inline edit, and only when the owner changed the stock box.
+        $d = $request->validate($this->productRules() + ['stock' => 'nullable|integer|min:0|max:100000', 'stockWas' => 'nullable|integer|min:0']);
         try {
-            $product->update([
-                'brand_id' => $d['brandId'], 'sku' => $d['sku'], 'name' => $d['name'], 'size' => $d['size'],
-                'cost_price' => $d['costPrice'], 'selling_price' => $d['sellingPrice'],
-                'low_stock_threshold' => $d['lowStockThreshold'] ?? $product->low_stock_threshold, 'description' => $d['description'] ?? null,
-            ]);
-            Inventory::syncAlert($product->id);
+            $newStock = DB::transaction(function () use ($d, $product, $request) {
+                $product->update([
+                    'brand_id' => $d['brandId'], 'sku' => $d['sku'], 'name' => $d['name'], 'size' => $d['size'],
+                    'cost_price' => $d['costPrice'], 'selling_price' => $d['sellingPrice'],
+                    'low_stock_threshold' => $d['lowStockThreshold'] ?? $product->low_stock_threshold, 'description' => $d['description'] ?? null,
+                ]);
+                $next = null;
+                if (array_key_exists('stock', $d) && $d['stock'] !== null) {
+                    $current = (int) Product::query()->lockForUpdate()->find($product->id)->stock;
+                    // A sale or delivery landed while the row was open: don't overwrite it silently.
+                    if (isset($d['stockWas']) && $current !== (int) $d['stockWas']) {
+                        throw new \RuntimeException("Stock changed to {$current} while you were editing. Reload the page and try again.");
+                    }
+                    if ((int) $d['stock'] !== $current) {
+                        $next = Inventory::applyMovement(['productId' => $product->id, 'userId' => $request->user()->id, 'type' => 'ADJUSTMENT', 'setTo' => (int) $d['stock'], 'note' => 'Stock edited from the products list']);
+                    }
+                }
+                Inventory::syncAlert($product->id);
+                return $next;
+            });
         } catch (UniqueConstraintViolationException) {
             return back()->withErrors(['sku' => 'That SKU is already used.']);
+        } catch (\RuntimeException $e) {
+            return back()->withErrors(['stock' => $e->getMessage()]);
         }
         Audit::log('PRODUCT_UPDATED', $request->user()->id, 'Product', (string) $product->id);
+        if ($newStock !== null) {
+            Audit::log('INVENTORY_ADJUSTED', $request->user()->id, 'Product', (string) $product->id, ['to' => $newStock, 'type' => 'ADJUSTMENT', 'via' => 'product edit']);
+        }
         return back()->with('ok', 'Saved.');
     }
 
